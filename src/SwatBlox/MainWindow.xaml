@@ -58,6 +58,7 @@
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
                         <Button Content="Открыть папку модов" Style="{StaticResource Button}" Click="OpenMods_Click"/>
                         <Button Content="Обновить список" Style="{StaticResource Button}" Margin="8,0,0,0" Click="RefreshMods_Click"/>
+                        <Button Content="Импортировать пак…" Style="{StaticResource Button}" Margin="8,0,0,0" Click="ImportPack_Click"/>
                     </StackPanel>
                     <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -67,9 +68,23 @@
                 </DockPanel>
             </TabItem>
 
+            <!-- Текстуры -->
+            <TabItem Header="Текстуры">
+                <DockPanel Margin="0,16,0,0">
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,10"
+                               Text="Выбери PNG или JPG — SwatBlox сам переведёт его в формат Roblox (DDS) и положит в пак «Мои текстуры». Для микрорельефа нужна карта нормалей (сине-фиолетовая), лучше бесшовная. Готовые паки HD-Plastic и Realistic-Water включаются во вкладке «Моды»."/>
+                    <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="12">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="TexturesPanel"/>
+                        </ScrollViewer>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
             <!-- Настройки -->
             <TabItem Header="Настройки">
-                <StackPanel Margin="0,16,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,16,8,0">
                     <TextBlock Text="Кнопка «Играть» на сайте" FontWeight="SemiBold" FontSize="15"/>
                     <TextBlock x:Name="ProtocolText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,4,0,10"/>
                     <StackPanel Orientation="Horizontal">
@@ -79,6 +94,19 @@
 
                     <TextBlock Text="Поведение" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,4"/>
                     <CheckBox x:Name="CloseOnLaunchBox" Content="Закрывать окно SwatBlox после запуска Roblox" Click="CloseOnLaunch_Click"/>
+                    <CheckBox x:Name="ServerLocationBox" Content="Показывать город сервера при входе в игру" Click="ServerLocation_Click"
+                              ToolTip="Адрес игрового сервера Roblox отправляется в ipinfo.io, чтобы узнать город"/>
+
+                    <TextBlock Text="Discord" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,4"/>
+                    <CheckBox x:Name="DiscordBox" Content="Показывать в Discord, во что я играю" Click="Discord_Click"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock Text="Application ID:" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                        <TextBox x:Name="DiscordIdBox" Width="220" Margin="8,0,0,0" Padding="6,4" LostFocus="DiscordId_LostFocus"
+                                 Background="{StaticResource Panel}" Foreground="{StaticResource Text}"
+                                 BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Text}"/>
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,4,0,0"
+                               Text="Создай приложение на discord.com/developers/applications и вставь его Application ID. Название приложения Discord покажет как «Играет в …»."/>
 
                     <TextBlock Text="Папки" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,8"/>
                     <StackPanel Orientation="Horizontal">
@@ -86,6 +114,7 @@
                         <Button Content="Логи" Style="{StaticResource Button}" Margin="8,0,0,0" Click="OpenLogs_Click"/>
                     </StackPanel>
                 </StackPanel>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
     </DockPanel>

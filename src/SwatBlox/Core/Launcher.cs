@@ -10,7 +10,8 @@ public sealed class Launcher
 
     /// <param name="launchUri">Ссылка с сайта (roblox-player:… или roblox://…). null — просто открыть приложение Roblox.</param>
     /// <param name="startClient">false — только подготовить клиент (для проверки), не запуская игру.</param>
-    public async Task LaunchAsync(string? launchUri, IProgress<LauncherProgress> progress,
+    /// <returns>Процесс клиента Roblox (null, если запуск не требовался).</returns>
+    public async Task<Process?> LaunchAsync(string? launchUri, IProgress<LauncherProgress> progress,
         CancellationToken ct = default, bool startClient = true)
     {
         Paths.EnsureCreated();
@@ -43,6 +44,7 @@ public sealed class Launcher
         FastFlagManager.Apply(version, settings.FastFlags);
 
         progress.Report(new("Применяю моды…", 100));
+        PackManager.InstallBundledPacks();
         ModManager.Apply(version, settings.EnabledMods, state);
 
         // Если SwatBlox — основной лаунчер, держим регистрацию свежей.
@@ -50,16 +52,18 @@ public sealed class Launcher
         if (self != null && ProtocolRegistrar.IsRegistered(self))
             ProtocolRegistrar.Register(self, state);
 
+        Process? client = null;
         if (startClient)
         {
             progress.Report(new("Запускаю Roblox…", 100));
-            StartClient(version, launchUri);
+            client = StartClient(version, launchUri);
         }
 
         ClientInstaller.CleanupOldVersions(version);
+        return client;
     }
 
-    private static void StartClient(string version, string? launchUri)
+    private static Process? StartClient(string version, string? launchUri)
     {
         var exe = ClientInstaller.PlayerExe(version);
         var info = new ProcessStartInfo(exe)
@@ -74,6 +78,6 @@ public sealed class Launcher
             info.ArgumentList.Add("--app");
 
         Log.Write($"Старт: {exe} {(launchUri == null ? "--app" : "<ссылка запуска>")}");
-        Process.Start(info);
+        return Process.Start(info);
     }
 }

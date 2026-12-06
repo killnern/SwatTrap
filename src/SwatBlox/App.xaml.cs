@@ -17,6 +17,25 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        // Служебный режим: SwatBlox.exe --convert <id слота> <картинка> <выход.dds>
+        int convertIndex = Array.FindIndex(e.Args, a => a.Equals("--convert", StringComparison.OrdinalIgnoreCase));
+        if (convertIndex >= 0 && convertIndex + 3 < e.Args.Length)
+        {
+            int code = 0;
+            try
+            {
+                var slot = Core.Textures.TextureSlots.All.First(s => s.Id == e.Args[convertIndex + 1]);
+                Core.Textures.TextureConverter.Convert(e.Args[convertIndex + 2], slot, e.Args[convertIndex + 3]);
+            }
+            catch (Exception ex)
+            {
+                Log.Write($"convert: ОШИБКА {ex}");
+                code = 1;
+            }
+            Shutdown(code);
+            return;
+        }
+
         // Служебный режим для проверки: установить/обновить клиент и применить настройки без запуска игры.
         if (e.Args.Contains("--prepare-only", StringComparer.OrdinalIgnoreCase))
         {
@@ -32,6 +51,55 @@ public partial class App : Application
             MainWindow = new MainWindow();
 
         MainWindow.Show();
+    }
+
+    private bool _monitorRunning;
+
+    public static new App Current => (App)Application.Current;
+
+    /// <summary>
+    /// Запускает фоновое слежение за игрой (регион сервера, Discord), если оно включено.
+    /// Пока Roblox открыт, SwatBlox продолжает работать даже после закрытия своих окон.
+    /// </summary>
+    public void BeginSessionMonitor(System.Diagnostics.Process? roblox, DateTime startedAt)
+    {
+        var settings = Settings.Load();
+        if (roblox == null || _monitorRunning || !Core.Activity.SessionMonitor.IsNeeded(settings))
+            return;
+
+        _monitorRunning = true;
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+        var monitor = new Core.Activity.SessionMonitor(settings,
+            (title, body) => Dispatcher.BeginInvoke(() => ToastWindow.Show(title, body)));
+
+        Task.Run(async () =>
+        {
+            try
+            {
+                await monitor.RunAsync(roblox, startedAt);
+            }
+            catch (Exception ex)
+            {
+                Log.Write($"SessionMonitor упал: {ex}");
+            }
+            await Dispatcher.InvokeAsync(() =>
+            {
+                _monitorRunning = false;
+                TryShutdown();
+            });
+        });
+    }
+
+    /// <summary>Закрывает приложение, если нет ни видимых окон, ни слежения за игрой.</summary>
+    public void TryShutdown()
+    {
+        // В обычном режиме WPF сам закрывает приложение вместе с главным окном.
+        if (_monitorRunning || ShutdownMode != ShutdownMode.OnExplicitShutdown)
+            return;
+        bool anyWindow = Windows.OfType<Window>().Any(w => w.IsVisible && w is not ToastWindow);
+        if (!anyWindow)
+            Shutdown();
     }
 
     private async Task PrepareOnlyAsync()

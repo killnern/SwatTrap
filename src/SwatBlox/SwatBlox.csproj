@@ -8,4 +8,12 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <!-- Встроенные текстурные паки (генерирует tools/texture_pack.py) кладём рядом с exe в Packs\ -->
+  <ItemGroup>
+    <None Include="..\..\packs\**\*.dds;..\..\packs\**\*.tex"
+          Exclude="..\..\packs\_preview\**"
+          Link="Packs\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

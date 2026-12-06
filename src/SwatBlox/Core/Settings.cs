@@ -14,6 +14,15 @@ public sealed class Settings
     /// <summary>Закрывать окно SwatBlox после запуска игры.</summary>
     public bool CloseOnLaunch { get; set; } = true;
 
+    /// <summary>Показывать уведомление с городом сервера при входе в игру.</summary>
+    public bool ShowServerLocation { get; set; } = true;
+
+    /// <summary>Показывать в Discord, во что играешь.</summary>
+    public bool DiscordRpcEnabled { get; set; }
+
+    /// <summary>Application ID приложения Discord (discord.com/developers/applications).</summary>
+    public string DiscordClientId { get; set; } = "";
+
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public static Settings Load()

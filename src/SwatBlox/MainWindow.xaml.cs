@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Loaded += (_, _) => RefreshAll();
+        Closed += (_, _) => App.Current.TryShutdown();
     }
 
     private void RefreshAll()
@@ -27,9 +28,14 @@ public partial class MainWindow : Window
             : "Клиент ещё не установлен — скачается при первом запуске";
 
         CloseOnLaunchBox.IsChecked = _settings.CloseOnLaunch;
+        ServerLocationBox.IsChecked = _settings.ShowServerLocation;
+        DiscordBox.IsChecked = _settings.DiscordRpcEnabled;
+        DiscordIdBox.Text = _settings.DiscordClientId;
         FlagsEditor.Text = FlagsToText(_settings.FastFlags);
         BuildPresets();
+        PackManager.InstallBundledPacks();
         BuildMods();
+        BuildTextures();
         RefreshProtocol();
     }
 
@@ -49,7 +55,9 @@ public partial class MainWindow : Window
 
         try
         {
-            await new Launcher().LaunchAsync(null, progress);
+            var started = DateTime.Now;
+            var roblox = await new Launcher().LaunchAsync(null, progress);
+            App.Current.BeginSessionMonitor(roblox, started);
             StatusText.Text = "Roblox запущен";
             if (_settings.CloseOnLaunch)
                 Close();
@@ -172,6 +180,107 @@ public partial class MainWindow : Window
     private void OpenMods_Click(object sender, RoutedEventArgs e) => OpenFolder(Paths.Mods);
     private void RefreshMods_Click(object sender, RoutedEventArgs e) => BuildMods();
 
+    private void ImportPack_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Папка с паком (структура как у клиента Roblox)" };
+        if (dialog.ShowDialog(this) != true)
+            return;
+        try
+        {
+            var name = PackManager.ImportPack(dialog.FolderName);
+            EnableMod(name);
+            BuildMods();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "Импорт пака", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void EnableMod(string name)
+    {
+        if (!_settings.EnabledMods.Contains(name))
+        {
+            _settings.EnabledMods.Add(name);
+            _settings.Save();
+        }
+    }
+
+    // ───────────── Текстуры ─────────────
+
+    private void BuildTextures()
+    {
+        TexturesPanel.Children.Clear();
+        var slots = new[] { Core.Textures.TextureSlots.PlasticDetail }.Concat(Core.Textures.TextureSlots.SkyFaces);
+        foreach (var slot in slots)
+            TexturesPanel.Children.Add(BuildTextureRow(slot));
+    }
+
+    private UIElement BuildTextureRow(Core.Textures.TextureSlot slot)
+    {
+        bool custom = PackManager.HasCustomTexture(slot);
+        var muted = (System.Windows.Media.Brush)FindResource("Muted");
+
+        var grid = new Grid { Margin = new Thickness(0, 6, 0, 6) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var text = new StackPanel();
+        text.Children.Add(new TextBlock { Text = slot.Title, FontWeight = FontWeights.SemiBold });
+        text.Children.Add(new TextBlock
+        {
+            Text = (custom ? "Своя текстура. " : "Стандартная. ") + slot.Description,
+            Foreground = muted,
+            TextWrapping = TextWrapping.Wrap,
+        });
+        grid.Children.Add(text);
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var pick = new Button { Content = "Выбрать…", Style = (Style)FindResource("Button"), Margin = new Thickness(12, 0, 0, 0) };
+        pick.Click += async (_, _) =>
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = slot.Title,
+                Filter = "Картинки|*.png;*.jpg;*.jpeg;*.bmp;*.tga;*.tif;*.tiff|Все файлы|*.*",
+            };
+            if (dialog.ShowDialog(this) != true)
+                return;
+
+            pick.IsEnabled = false;
+            try
+            {
+                // Сжатие DXT занимает секунду-другую — не блокируем окно.
+                await Task.Run(() => PackManager.SetCustomTexture(slot, dialog.FileName));
+                EnableMod(PackManager.CustomPackName);
+                BuildMods();
+                BuildTextures();
+            }
+            catch (Exception ex)
+            {
+                Log.Write($"Ошибка конвертации {slot.Id}: {ex}");
+                MessageBox.Show(this, ex.Message, slot.Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                pick.IsEnabled = true;
+            }
+        };
+        buttons.Children.Add(pick);
+
+        if (custom)
+        {
+            var reset = new Button { Content = "Сбросить", Style = (Style)FindResource("Button"), Margin = new Thickness(8, 0, 0, 0) };
+            reset.Click += (_, _) =>
+            {
+                PackManager.ResetCustomTexture(slot);
+                BuildTextures();
+            };
+            buttons.Children.Add(reset);
+        }
+
+        Grid.SetColumn(buttons, 1);
+        grid.Children.Add(buttons);
+        return grid;
+    }
+
     // ───────────── Настройки ─────────────
 
     private void RefreshProtocol()
@@ -207,6 +316,31 @@ public partial class MainWindow : Window
     private void CloseOnLaunch_Click(object sender, RoutedEventArgs e)
     {
         _settings.CloseOnLaunch = CloseOnLaunchBox.IsChecked == true;
+        _settings.Save();
+    }
+
+    private void ServerLocation_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.ShowServerLocation = ServerLocationBox.IsChecked == true;
+        _settings.Save();
+    }
+
+    private void Discord_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.DiscordRpcEnabled = DiscordBox.IsChecked == true;
+        _settings.Save();
+    }
+
+    private void DiscordId_LostFocus(object sender, RoutedEventArgs e)
+    {
+        var id = DiscordIdBox.Text.Trim();
+        if (id.Length > 0 && !id.All(char.IsDigit))
+        {
+            DiscordIdBox.Text = _settings.DiscordClientId;
+            MessageBox.Show(this, "Application ID состоит только из цифр.", "Discord", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        _settings.DiscordClientId = id;
         _settings.Save();
     }
 
