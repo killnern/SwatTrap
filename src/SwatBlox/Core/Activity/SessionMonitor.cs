@@ -37,7 +37,27 @@ public sealed class SessionMonitor
     }
 
     public static bool IsNeeded(Settings s) =>
-        s.ShowServerLocation || (s.DiscordRpcEnabled && !string.IsNullOrWhiteSpace(s.DiscordClientId));
+        s.ShowServerLocation || s.KeepHistory || (s.DiscordRpcEnabled && !string.IsNullOrWhiteSpace(s.DiscordClientId));
+
+    private HistoryEntry? _history;
+
+    private void SaveHistory(GameSession session)
+    {
+        if (!_settings.KeepHistory)
+            return;
+        _history ??= new HistoryEntry { PlaceId = session.PlaceId, JobId = session.JobId, JoinedAt = session.JoinedAt };
+        _history.UniverseId = session.UniverseId ?? _history.UniverseId;
+        _history.Name = _game?.Name ?? _history.Name;
+        _history.Location = _location ?? _history.Location;
+        try
+        {
+            GameHistory.Upsert(_history);
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"Не удалось записать историю: {ex.Message}");
+        }
+    }
 
     public async Task RunAsync(Process roblox, DateTime startedAt)
     {
@@ -78,6 +98,7 @@ public sealed class SessionMonitor
         _location = null;
         _lastLookedUpIp = null;
         _notified = false;
+        _history = null;
         try
         {
             var universeId = session.UniverseId ?? await RobloxApi.GetUniverseIdAsync(session.PlaceId);
@@ -115,12 +136,21 @@ public sealed class SessionMonitor
             }
         }
 
+        SaveHistory(session);
+
         if (_discord != null && _game != null)
             await _discord.SetActivityAsync(DiscordRpc.BuildGameActivity(_game, session.PlaceId, session.JoinedAt, _location));
     }
 
     private async Task OnLeftAsync()
     {
+        if (_history != null && _settings.KeepHistory)
+        {
+            _history.LeftAt = DateTime.UtcNow;
+            try { GameHistory.Upsert(_history); }
+            catch (Exception ex) { Log.Write($"Не удалось записать историю: {ex.Message}"); }
+        }
+        _history = null;
         _game = null;
         if (_discord != null)
             await _discord.SetActivityAsync(null);

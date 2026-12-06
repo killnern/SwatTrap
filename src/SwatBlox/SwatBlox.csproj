@@ -10,7 +10,7 @@
 
   <!-- Встроенные текстурные паки (генерирует tools/texture_pack.py) кладём рядом с exe в Packs\ -->
   <ItemGroup>
-    <None Include="..\..\packs\**\*.dds;..\..\packs\**\*.tex"
+    <None Include="..\..\packs\**\*.dds;..\..\packs\**\*.tex;..\..\packs\_cursors\**\*.png"
           Exclude="..\..\packs\_preview\**"
           Link="Packs\%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />

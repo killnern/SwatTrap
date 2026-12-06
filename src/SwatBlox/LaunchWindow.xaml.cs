@@ -26,8 +26,11 @@ public partial class LaunchWindow : Window
         try
         {
             var started = DateTime.Now;
-            var roblox = await new Launcher().LaunchAsync(_launchUri, progress);
+            var launcher = new Launcher();
+            var roblox = await launcher.LaunchAsync(_launchUri, progress);
             App.Current.BeginSessionMonitor(roblox, started);
+            if (launcher.Warning != null)
+                ToastWindow.Show("Несколько Roblox", launcher.Warning);
             Close();
             App.Current.TryShutdown();
         }

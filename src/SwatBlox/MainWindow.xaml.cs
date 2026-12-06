@@ -31,17 +31,25 @@ public partial class MainWindow : Window
         ServerLocationBox.IsChecked = _settings.ShowServerLocation;
         DiscordBox.IsChecked = _settings.DiscordRpcEnabled;
         DiscordIdBox.Text = _settings.DiscordClientId;
+        HistoryBox.IsChecked = _settings.KeepHistory;
+        MultiInstanceBox.IsChecked = _settings.MultiInstance;
         FlagsEditor.Text = FlagsToText(_settings.FastFlags);
         BuildPresets();
         PackManager.InstallBundledPacks();
         BuildMods();
         BuildTextures();
+        BuildProfiles();
+        BuildHistory();
+        BuildFontAndSounds(state.InstalledVersion);
         RefreshProtocol();
     }
 
     // ───────────── Запуск ─────────────
 
-    private async void Play_Click(object sender, RoutedEventArgs e)
+    private async void Play_Click(object sender, RoutedEventArgs e) => await LaunchFromUiAsync(null);
+
+    /// <param name="uri">null — открыть приложение Roblox; иначе ссылка roblox://… (например, перезаход на сервер).</param>
+    private async Task LaunchFromUiAsync(string? uri)
     {
         if (_busy) return;
         _busy = true;
@@ -56,8 +64,11 @@ public partial class MainWindow : Window
         try
         {
             var started = DateTime.Now;
-            var roblox = await new Launcher().LaunchAsync(null, progress);
+            var launcher = new Launcher();
+            var roblox = await launcher.LaunchAsync(uri, progress);
             App.Current.BeginSessionMonitor(roblox, started);
+            if (launcher.Warning != null)
+                ToastWindow.Show("Несколько Roblox", launcher.Warning);
             StatusText.Text = "Roblox запущен";
             if (_settings.CloseOnLaunch)
                 Close();

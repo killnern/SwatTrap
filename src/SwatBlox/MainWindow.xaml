@@ -1,7 +1,7 @@
 ﻿<Window x:Class="SwatBlox.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SwatBlox" Width="720" Height="520" MinWidth="600" MinHeight="420"
+        Title="SwatBlox" Width="800" Height="560" MinWidth="680" MinHeight="440"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}">
     <DockPanel Margin="20">
         <!-- Шапка -->
@@ -21,7 +21,32 @@
                                  Background="{StaticResource Panel}" BorderThickness="0"/>
                     <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,20,0,0"
                                Text="Кнопка скачивает или обновляет клиент в %LocalAppData%\SwatBlox, применяет FastFlags и моды и открывает приложение Roblox. Чтобы заходить в игры кнопкой «Играть» на сайте, сделай SwatBlox основным во вкладке «Настройки»."/>
+
+                    <TextBlock Text="Профиль" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,6"/>
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox x:Name="ProfileBox" Width="220" DisplayMemberPath="Name"/>
+                        <Button Content="Применить" Style="{StaticResource Button}" Margin="8,0,0,0" Click="ApplyProfile_Click"/>
+                        <Button Content="Сохранить текущие как…" Style="{StaticResource Button}" Margin="8,0,0,0" Click="SaveProfile_Click"/>
+                        <Button Content="Удалить" Style="{StaticResource Button}" Margin="8,0,0,0" Click="DeleteProfile_Click"/>
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,4,0,0"
+                               Text="Профиль хранит FastFlags, включённые моды и шрифт. Например: «Максимум графики» и «Максимум FPS»."/>
                 </StackPanel>
+            </TabItem>
+
+            <!-- История -->
+            <TabItem Header="История">
+                <DockPanel Margin="0,16,0,0">
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Обновить" Style="{StaticResource Button}" Click="RefreshHistory_Click"/>
+                        <Button Content="Очистить" Style="{StaticResource Button}" Margin="8,0,0,0" Click="ClearHistory_Click"/>
+                    </StackPanel>
+                    <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="12">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="HistoryPanel"/>
+                        </ScrollViewer>
+                    </Border>
+                </DockPanel>
             </TabItem>
 
             <!-- FastFlags -->
@@ -72,13 +97,40 @@
             <TabItem Header="Текстуры">
                 <DockPanel Margin="0,16,0,0">
                     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,10"
-                               Text="Выбери PNG или JPG — SwatBlox сам переведёт его в формат Roblox (DDS) и положит в пак «Мои текстуры». Для микрорельефа нужна карта нормалей (сине-фиолетовая), лучше бесшовная. Готовые паки HD-Plastic и Realistic-Water включаются во вкладке «Моды»."/>
+                               Text="Выбери PNG или JPG — SwatBlox сам переведёт его в формат Roblox (DDS) и положит в пак «Мои моды». Для микрорельефа нужна карта нормалей (сине-фиолетовая), лучше бесшовная. Готовые паки HD-Plastic и Realistic-Water включаются во вкладке «Моды»."/>
                     <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel x:Name="TexturesPanel"/>
                         </ScrollViewer>
                     </Border>
                 </DockPanel>
+            </TabItem>
+
+            <!-- Шрифт, звуки, курсор -->
+            <TabItem Header="Шрифт и звуки">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,16,8,0">
+                        <TextBlock Text="Шрифт" FontWeight="SemiBold" FontSize="15"/>
+                        <TextBlock x:Name="FontText" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Выбрать шрифт…" Style="{StaticResource Button}" Click="PickFont_Click"/>
+                            <ComboBox x:Name="FontScopeBox" Width="230" Margin="8,0,0,0" SelectionChanged="FontScope_Changed">
+                                <ComboBoxItem Content="Только интерфейс Roblox"/>
+                                <ComboBoxItem Content="Все встроенные шрифты"/>
+                            </ComboBox>
+                            <Button Content="Вернуть стандартный" Style="{StaticResource Button}" Margin="8,0,0,0" Click="ResetFont_Click"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Курсор" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,6"/>
+                        <WrapPanel x:Name="CursorSetsPanel"/>
+                        <StackPanel x:Name="CursorsPanel" Margin="0,6,0,0"/>
+
+                        <TextBlock Text="Звуки" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,6"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,6"
+                                   Text="Подходят .ogg, .mp3 и .wav. Меняются только встроенные звуки — если игра ставит свои, будут её."/>
+                        <StackPanel x:Name="SoundsPanel"/>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
 
             <!-- Настройки -->
@@ -96,6 +148,12 @@
                     <CheckBox x:Name="CloseOnLaunchBox" Content="Закрывать окно SwatBlox после запуска Roblox" Click="CloseOnLaunch_Click"/>
                     <CheckBox x:Name="ServerLocationBox" Content="Показывать город сервера при входе в игру" Click="ServerLocation_Click"
                               ToolTip="Адрес игрового сервера Roblox отправляется в ipinfo.io, чтобы узнать город"/>
+                    <CheckBox x:Name="HistoryBox" Content="Записывать историю игр" Click="History_Click"/>
+
+                    <TextBlock Text="Несколько Roblox одновременно" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,4"/>
+                    <CheckBox x:Name="MultiInstanceBox" Content="Разрешить открывать 2, 3, 4… клиента сразу" Click="MultiInstance_Click"/>
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,4,0,0"
+                               Text="Включай, когда ни один Roblox не открыт. Для разных аккаунтов заходи в игры из разных браузеров или профилей браузера. Обновление Roblox может это сломать; используешь на свой риск."/>
 
                     <TextBlock Text="Discord" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,4"/>
                     <CheckBox x:Name="DiscordBox" Content="Показывать в Discord, во что я играю" Click="Discord_Click"/>

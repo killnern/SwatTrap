@@ -8,6 +8,9 @@ public sealed class Launcher
 {
     private readonly ClientInstaller _installer = new();
 
+    /// <summary>Предупреждение после запуска (например, мультизапуск сейчас невозможен).</summary>
+    public string? Warning { get; private set; }
+
     /// <param name="launchUri">Ссылка с сайта (roblox-player:… или roblox://…). null — просто открыть приложение Roblox.</param>
     /// <param name="startClient">false — только подготовить клиент (для проверки), не запуская игру.</param>
     /// <returns>Процесс клиента Roblox (null, если запуск не требовался).</returns>
@@ -40,12 +43,34 @@ public sealed class Launcher
             state.Save();
         }
 
-        progress.Report(new("Применяю FastFlags…", 100));
-        FastFlagManager.Apply(version, settings.FastFlags);
+        // Если уже открыт клиент этой версии, его файлы заняты — настройки и моды уже применены им.
+        bool clientRunning = MultiInstance.RunningClients() > 0 && !freshInstall;
+        if (!clientRunning)
+        {
+            progress.Report(new("Применяю FastFlags…", 100));
+            FastFlagManager.Apply(version, settings.FastFlags);
 
-        progress.Report(new("Применяю моды…", 100));
-        PackManager.InstallBundledPacks();
-        ModManager.Apply(version, settings.EnabledMods, state);
+            progress.Report(new("Применяю моды…", 100));
+            PackManager.InstallBundledPacks();
+            FontManager.Apply(version, settings.CustomFont);
+
+            // Шрифт живёт в паке «Мои моды» — без него замена не применится.
+            var mods = settings.EnabledMods.ToList();
+            if (settings.CustomFont != null && !mods.Contains(PackManager.CustomPackName))
+                mods.Add(PackManager.CustomPackName);
+            ModManager.Apply(version, mods, state);
+        }
+        else
+        {
+            Log.Write("Roblox уже открыт — FastFlags и моды не трогаю");
+        }
+
+        if (startClient && settings.MultiInstance)
+        {
+            Warning = await MultiInstance.EnsureHolderAsync();
+            if (Warning != null)
+                Log.Write($"Мультизапуск: {Warning}");
+        }
 
         // Если SwatBlox — основной лаунчер, держим регистрацию свежей.
         var self = Environment.ProcessPath;

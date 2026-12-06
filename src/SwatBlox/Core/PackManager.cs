@@ -4,12 +4,12 @@ using SwatBlox.Core.Textures;
 namespace SwatBlox.Core;
 
 /// <summary>
-/// Встроенные паки (лежат рядом с exe в папке Packs) и пак «Мои текстуры»,
+/// Встроенные паки (лежат рядом с exe в папке Packs) и пак «Мои моды»,
 /// который собирается из картинок пользователя.
 /// </summary>
 public static class PackManager
 {
-    public const string CustomPackName = "Мои текстуры";
+    public const string CustomPackName = "Мои моды";
 
     /// <summary>Папка со встроенными паками рядом с SwatBlox.exe.</summary>
     public static string BundledPacksDir => Path.Combine(AppContext.BaseDirectory, "Packs");
@@ -53,7 +53,29 @@ public static class PackManager
         return name;
     }
 
-    /// <summary>Конвертирует картинку в слот пака «Мои текстуры».</summary>
+    /// <summary>Полный путь файла внутри пака «Мои моды» по пути клиента (через /).</summary>
+    public static string CustomFile(string clientPath) =>
+        Path.Combine(CustomPackDir, clientPath.Replace('/', Path.DirectorySeparatorChar));
+
+    /// <summary>Кладёт готовый файл (звук, курсор) в пак «Мои моды» без конвертации.</summary>
+    public static void SetCustomFile(string clientPath, string sourceFile)
+    {
+        var target = CustomFile(clientPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(sourceFile, target, overwrite: true);
+        Log.Write($"Файл {clientPath} ← {Path.GetFileName(sourceFile)}");
+    }
+
+    public static bool HasCustomFile(string clientPath) => File.Exists(CustomFile(clientPath));
+
+    public static void ResetCustomFile(string clientPath)
+    {
+        var file = CustomFile(clientPath);
+        if (File.Exists(file))
+            File.Delete(file);
+    }
+
+    /// <summary>Конвертирует картинку в слот пака «Мои моды».</summary>
     public static void SetCustomTexture(TextureSlot slot, string imagePath)
     {
         var output = Path.Combine(CustomPackDir, slot.ClientPath.Replace('/', Path.DirectorySeparatorChar));

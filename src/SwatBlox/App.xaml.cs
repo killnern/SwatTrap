@@ -17,6 +17,18 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        // Фоновый процесс мультизапуска: держит «замок» Roblox, пока открыты клиенты. Без окон.
+        if (e.Args.Contains(MultiInstance.HolderArg, StringComparer.OrdinalIgnoreCase))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            _ = Task.Run(async () =>
+            {
+                int code = await MultiInstance.RunHolderAsync();
+                await Dispatcher.InvokeAsync(() => Shutdown(code));
+            });
+            return;
+        }
+
         // Служебный режим: SwatBlox.exe --convert <id слота> <картинка> <выход.dds>
         int convertIndex = Array.FindIndex(e.Args, a => a.Equals("--convert", StringComparison.OrdinalIgnoreCase));
         if (convertIndex >= 0 && convertIndex + 3 < e.Args.Length)

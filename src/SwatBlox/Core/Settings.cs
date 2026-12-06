@@ -23,6 +23,18 @@ public sealed class Settings
     /// <summary>Application ID приложения Discord (discord.com/developers/applications).</summary>
     public string DiscordClientId { get; set; } = "";
 
+    /// <summary>Разрешить несколько клиентов Roblox одновременно.</summary>
+    public bool MultiInstance { get; set; }
+
+    /// <summary>Свой шрифт (файл лежит в папке SwatBlox) или null — стандартные шрифты.</summary>
+    public CustomFontSettings? CustomFont { get; set; }
+
+    /// <summary>Записывать историю игр (нужна для «Перезайти на сервер»).</summary>
+    public bool KeepHistory { get; set; } = true;
+
+    /// <summary>Сохранённые наборы настроек.</summary>
+    public List<Profile> Profiles { get; set; } = new();
+
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public static Settings Load()
@@ -44,6 +56,35 @@ public sealed class Settings
         Paths.EnsureCreated();
         File.WriteAllText(Paths.SettingsFile, JsonSerializer.Serialize(this, JsonOptions));
     }
+}
+
+public enum FontScope
+{
+    /// <summary>Только шрифты интерфейса Roblox (Builder, Source Sans, Legacy Arial).</summary>
+    Interface,
+
+    /// <summary>Все встроенные шрифты, кроме запасного для иероглифов.</summary>
+    All,
+}
+
+public sealed class CustomFontSettings
+{
+    /// <summary>Копия шрифта в %LocalAppData%\SwatBlox\Fonts.</summary>
+    public string FontFile { get; set; } = "";
+
+    /// <summary>Имя, под которым шрифт показывается в интерфейсе SwatBlox.</summary>
+    public string DisplayName { get; set; } = "";
+
+    public FontScope Scope { get; set; } = FontScope.Interface;
+}
+
+/// <summary>Сохранённый набор: FastFlags, моды и шрифт.</summary>
+public sealed class Profile
+{
+    public string Name { get; set; } = "";
+    public Dictionary<string, string> FastFlags { get; set; } = new();
+    public List<string> EnabledMods { get; set; } = new();
+    public CustomFontSettings? CustomFont { get; set; }
 }
 
 /// <summary>Служебное состояние: какая версия установлена, какие файлы заменены модами.</summary>
