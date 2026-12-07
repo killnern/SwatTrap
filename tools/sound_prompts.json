@@ -1,0 +1,93 @@
+{
+  "_about": "SwatTrap sound prompts for the ElevenLabs Sound Effects API. Style: dark, cinematic but soft and pleasant to listen to. Warm deep low end, smooth airy movement, rounded transients. No metal, no steel, no ringing, no glass shattering. duration = final length after trimming (seconds), gen = length requested from the API.",
+  "sounds": [
+    {
+      "file": "intro_drone.wav", "duration": 4.2, "gen": 5.0, "level": 0.6,
+      "prompt": "Warm dark cinematic ambient pad for a logo intro. Fades in from silence into a deep soft low hum around 50 Hz with a gentle airy texture above, slowly breathing and evolving, smooth and velvety, calm but mysterious. No sharp sounds at all. Fades out smoothly at the end. Wide spacious stereo, soft reverb. No melody, no metal, no music, no voice, no background noise."
+    },
+    {
+      "file": "intro_heartbeat.wav", "duration": 0.6, "gen": 1.0, "level": 0.7,
+      "prompt": "One single soft deep heartbeat, lub-dub, two warm round thumps 170 ms apart, the second quieter. Smooth 60 Hz body, gentle and muffled, like hearing a heartbeat through a pillow in a quiet dark room. No click, no highs, short natural decay into silence. Dry, close, centered. Exactly one heartbeat. No metal, no music, no voice, no background noise."
+    },
+    {
+      "file": "intro_sweep.wav", "duration": 0.8, "gen": 1.2, "level": 0.55,
+      "prompt": "Smooth soft whoosh of a beam of light gliding across a dark surface. Gentle airy swell that rises, passes by and fades, warm low-mid body with silky breathy air on top, moving from left to right in stereo. Rounded and pleasant, not harsh, no hiss spikes. Cinematic logo reveal light sweep. Single pass. No metal, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "intro_eyes.wav", "duration": 1.2, "gen": 1.6, "level": 0.6,
+      "prompt": "Two eyes softly glowing to life in the dark. A warm gentle swell from silence, soft low hum rising into a smooth airy glow tone like breath turning into light, slightly mysterious and magical. Rounded, soft attack, no click, no crackle. Fades into a short soft reverb tail. Wide stereo, cinematic and pleasant. No metal, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "intro_reveal.wav", "duration": 2.0, "gen": 2.5, "level": 0.6,
+      "prompt": "Satisfying cinematic logo reveal moment. A soft deep bass bloom together with a bright airy sparkle shimmer that blossoms outward like light flooding the screen, then settles into a calm glowing tail. Warm, smooth, premium and pleasant to hear, rounded attack, no harsh highs. Wide stereo, soft reverb. Single moment. No metal, no bell, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "intro_boom.wav", "duration": 1.6, "gen": 2.0, "level": 0.65,
+      "prompt": "Deep soft cinematic impact, a big round warm low boom like a distant thunder hit felt in the chest. Smooth rounded attack, rich 40 Hz sub that gently drops lower, soft dark rumble tail fading to silence. Powerful but pleasant, clean, not distorted, no crunch. Wide stereo, spacious. Single hit. No metal, no glass, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "intro_flicker.wav", "duration": 0.35, "gen": 0.6, "level": 0.5,
+      "prompt": "A dark room light flickering on for a split second. Soft muffled electric buzz flutter with a gentle low thump underneath, quick and slightly unsettling but smooth, no sharp crackle, no zap. Short, close, centered, quick soft fade. Horror movie flashing light moment. One flicker. No metal, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "intro_whoosh.wav", "duration": 0.7, "gen": 1.0, "level": 0.55,
+      "prompt": "Clean smooth cinematic whoosh of an emblem flying quickly upward and away. Soft airy rush rising then gliding down in pitch, warm full body, silky air on top, very pleasant and polished, no harsh hiss. Short smooth tail. Modern premium transition swoosh. Single pass. No metal, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "intro_ticks.wav", "duration": 0.08, "gen": 0.5, "level": 0.3,
+      "prompt": "One tiny soft pop, like a small soft-touch button settling into place. Very short rounded transient, gentle low-mid thud with a subtle airy touch, no click spike, no tail. Dry, close, centered. Pleasant modern interface element appearing. One single pop only. No metal, no glass, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "hover.wav", "duration": 0.07, "gen": 0.5, "level": 0.15,
+      "prompt": "Barely audible soft tick for a mouse hover, like a fingertip lightly tapping a soft rubber surface. Extremely short and gentle, rounded, warm, airy, no sharp high click, no tail. Dry, very close, centered. Subtle premium interface sound, pleasant even when repeated many times. One single tap. No metal, no glass, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "click.wav", "duration": 0.1, "gen": 0.5, "level": 0.4,
+      "prompt": "Pleasant soft button click, like pressing a high quality soft-touch key. Short rounded tap with a warm low-mid body and a gentle airy top, satisfying and smooth, not sharp or clacky. Ends within 100 milliseconds, no reverb. Close and centered. Premium modern interface. One single click. No metal, no glass, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "switch.wav", "duration": 0.35, "gen": 0.6, "level": 0.22,
+      "prompt": "Tiny cute soft whoosh for switching tabs in an app. A gentle airy little puff that glides past and fades away, rounded and warm like a feather brushing by, with a faint playful bubbly lift at the end. Very quiet and delicate, short and smooth, no hard attack, no hiss. Cozy friendly interface sound. No metal, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "open.wav", "duration": 0.32, "gen": 0.6, "level": 0.4,
+      "prompt": "Soft panel opening sound. A short gentle rising airy swell that ends in a soft rounded landing, like a smooth cushioned drawer sliding open. Warm, pleasant, controlled, premium. Short dry tail, close, centered. Modern interface dialog appearing. No metal, no glass, no click spikes, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "close.wav", "duration": 0.32, "gen": 0.6, "level": 0.4,
+      "prompt": "Soft panel closing sound. A short gentle falling airy swoosh that ends in a soft muted cushioned tap, like a smooth drawer closing quietly. Warm, rounded, pleasant, a little lower than opening. Short dry tail, close, centered. Modern interface dialog closing. No metal, no glass breaking, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "toggle_on.wav", "duration": 0.14, "gen": 0.5, "level": 0.32,
+      "prompt": "Toggle switch turning on: two quick soft rounded taps rising in pitch, like a soft-touch switch with a gentle warm bloop. Very short, smooth, pleasant, positive, no sharp click, no tail. Close and centered. Modern friendly interface sound. No metal, no glass, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "toggle_off.wav", "duration": 0.14, "gen": 0.5, "level": 0.32,
+      "prompt": "Toggle switch turning off: two quick soft rounded taps falling in pitch, like a soft-touch switch with a gentle warm bloop going down. Very short, smooth, pleasant, slightly darker than turning on, no sharp click, no tail. Close and centered. Modern interface sound. No metal, no glass, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "slider.wav", "duration": 0.03, "gen": 0.5, "level": 0.14,
+      "prompt": "One microscopic soft tick for a slider step, like the tiniest gentle detent of a smooth rubber dial. Ultra short, rounded, warm, quiet, no sharp high click, no tail, no reverb. Close, centered. Minimal pleasant interface sound that stays nice when repeated quickly. Exactly one tick. No metal, no glass, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "success.wav", "duration": 0.7, "gen": 1.0, "level": 0.4,
+      "prompt": "Warm pleasant success sound. Two soft rounded mellow tones rising, like a gentle marimba or soft synth pluck, smooth and satisfying, calm and confident, followed by a short airy glow tail. Not cheerful or cartoonish, not shrill. Light soft reverb, wide stereo. Premium dark interface confirmation. No metal, no bell, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "error.wav", "duration": 0.45, "gen": 0.8, "level": 0.4,
+      "prompt": "Soft low error sound. Two gentle muted low tones falling slightly, warm and rounded with a soft muffled thud, clearly saying something went wrong but calm and not annoying, no buzz, no harsh distortion. Short, quick decay, dry, close, centered. Dark premium interface warning. No metal, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "notify.wav", "duration": 0.6, "gen": 1.0, "level": 0.38,
+      "prompt": "Soft pleasant notification. Two gentle warm rounded tones, the second slightly higher, like a soft synth pluck or muted marimba, smooth and calm, attention-catching but quiet, short airy tail with light reverb. Wide stereo. Dark premium interface. No metal, no bell, no glass, no ringing, no music, no voice, no background noise."
+    },
+    {
+      "file": "launch.wav", "duration": 1.0, "gen": 1.4, "level": 0.5,
+      "prompt": "Smooth launch sound. A soft airy whoosh and warm rising swell building for half a second, then a round deep soft bass bloom as it takes off, with a silky air tail. Exciting but pleasant and polished, not harsh, no zaps. Wide stereo, cinematic. Starting a game. No metal, no ringing, no glass, no music, no voice, no background noise."
+    },
+    {
+      "file": "exit.wav", "duration": 0.9, "gen": 1.2, "level": 0.55,
+      "prompt": "Soft closing outro. A gentle reversed airy swell and warm low hum drawn inward, rising softly over 0.8 seconds, then ending with a smooth soft low thump into silence. Calm, dark, final, pleasant. Wide stereo narrowing to center. Cinematic app closing. No metal, no click, no ringing, no glass, no music, no voice, no background noise."
+    }
+  ]
+}

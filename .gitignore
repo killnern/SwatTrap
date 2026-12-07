@@ -4,3 +4,8 @@ obj/
 *.user
 packs/_preview/
 __pycache__/
+
+.env
+build/
+.claude/
+dist/

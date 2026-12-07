@@ -1,0 +1,56 @@
+<Window x:Class="SwatTrap.ToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight" MaxWidth="400" Opacity="0">
+    <Grid Margin="22">
+        <!-- Свечение под карточкой -->
+        <Border CornerRadius="18" Background="#33FFFFFF" Margin="6">
+            <Border.Effect>
+                <BlurEffect Radius="26"/>
+            </Border.Effect>
+        </Border>
+        <Border CornerRadius="18" Padding="16,14,20,14">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#F21A1A1A" Offset="0"/>
+                    <GradientStop Color="#F2050505" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#CCFFFFFF" Offset="0"/>
+                    <GradientStop Color="#22FFFFFF" Offset="0.5"/>
+                    <GradientStop Color="#77FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+            <Border.BorderThickness>1</Border.BorderThickness>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="10" Opacity="0.9" Color="Black"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Image Source="pack://application:,,,/Assets/logo.png" Width="44" Height="44" Margin="0,0,14,0"
+                       VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
+                    <Image.Effect>
+                        <DropShadowEffect BlurRadius="16" ShadowDepth="0" Color="White" Opacity="0.55"/>
+                    </Image.Effect>
+                </Image>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="SWATTRAP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Muted}"/>
+                    <TextBlock x:Name="TitleText" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource Text}"
+                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="White" Opacity="0.45"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <TextBlock x:Name="BodyText" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,5 +1,5 @@
 """
-Наборы курсоров для SwatBlox: packs/_cursors/<набор>/{ArrowCursor,ArrowFarCursor,IBeamCursor}.png
+Наборы курсоров для SwatTrap: packs/_cursors/<набор>/{ArrowCursor,ArrowFarCursor,IBeamCursor}.png
 
 Формат как у Roblox: PNG 64×64, точка нажатия — центр картинки (32, 32).
     python -I tools/cursors.py

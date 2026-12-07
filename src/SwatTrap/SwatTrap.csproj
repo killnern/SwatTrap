@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- Только для значка в трее (NotifyIcon); глобальные using WinForms убраны, чтобы не путать с WPF -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>..\..\ui\assets\icons\app.ico</ApplicationIcon>
+    <AssemblyName>SwatTrap</AssemblyName>
+    <Product>SwatTrap</Product>
+    <Version>0.2.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DiscordRichPresence" Version="1.2.1.24" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+  </ItemGroup>
+
+  <!-- Встроенные текстурные паки (генерирует tools/texture_pack.py) кладём рядом с exe в Packs\ -->
+  <ItemGroup>
+    <None Include="..\..\packs\**\*.dds;..\..\packs\**\*.tex" Exclude="..\..\packs\_preview\**" Link="Packs\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- %(RecursiveDir) считается от первой «**», поэтому имя служебной папки дописываем сами -->
+    <None Include="..\..\packs\_cursors\**\*.png" Link="Packs\_cursors\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\packs\_loading\**\*.png" Link="Packs\_loading\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Веб-интерфейс (HTML/CSS/JS + картинки + необязательные звуки) — рядом с exe в ui\ -->
+  <ItemGroup>
+    <None Include="..\..\ui\**\*" Exclude="..\..\ui\**\*.md" Link="ui\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="..\..\ui\assets\logo.png" Link="Assets\logo.png" />
+  </ItemGroup>
+
+</Project>
